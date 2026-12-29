@@ -1,0 +1,207 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Vector Valley: Kelinci Maling Wortel</title>
+<meta name="claude:search" content="Game stealth top-down bergaya pixel art. Kelinci memanen wortel di kebun sambil menghindari kerucut pandang petani, mengobrol dengan hewan lain, dan memecahkan puzzle aljabar linear: determinan, invers, SPL, vektor, basis, Gram-Schmidt, transformasi, nilai eigen. Mirip Untitled Goose Game dengan puzzle ala Among Us, tampil malam hari.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Gluten:wght@600;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9ecdd;--pn:#fbfbf4;--tx:#23283a;--ac:#d9591a;--ln:#c4c9b0;--ok:#2f8f4e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151a2c;--pn:#222a44;--tx:#f1ecdc;--ac:#ff9a4d;--ln:#3a4466;--ok:#8fe08f}}
+:root[data-theme=dark]{--bg:#151a2c;--pn:#222a44;--tx:#f1ecdc;--ac:#ff9a4d;--ln:#3a4466;--ok:#8fe08f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif}
+h1,h3,.chip,button{font-family:'Pixelify Sans',ui-monospace,monospace}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 16px}
+h1{font-size:22px;margin:0}
+#chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{padding:1px 7px;border:1px solid var(--ln);border-radius:4px;font-size:13px;background:var(--pn)}
+.chip.on{background:var(--ok);color:#10200f;border-color:var(--ok)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;padding:0 16px 16px;max-width:1100px;margin:auto}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+#cv{width:100%;aspect-ratio:5/3;image-rendering:pixelated;border:3px solid var(--ln);border-radius:6px;background:#1c2438;display:block}
+aside{background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:10px 12px;font-size:13px}
+aside h3{margin:0 0 4px;font-size:16px}
+aside code{display:block;white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace}
+#bar{display:flex;gap:14px;flex-wrap:wrap;font-weight:600;padding:6px 2px}
+#pad{display:none;gap:6px;flex-wrap:wrap;margin-top:8px}
+@media(pointer:coarse){#pad{display:flex}}
+button{background:var(--ac);color:#1b1206;border:0;border-radius:5px;padding:7px 12px;font-size:15px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--tx);outline-offset:2px}
+button.g{background:transparent;color:var(--tx);border:1px solid var(--ln)}
+#m{position:fixed;inset:0;background:rgba(8,10,24,.62);display:grid;place-items:center;padding:12px;z-index:5}
+#m[hidden]{display:none}
+#mb{background:var(--pn);border:2px solid var(--ln);border-radius:8px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:14px 16px}
+#mb h3{font-size:19px;margin:0 0 6px}
+.lg{max-height:170px;overflow:auto;border:1px solid var(--ln);border-radius:5px;padding:2px 10px;margin:6px 0}
+.lg p{margin:6px 0}.me{opacity:.75;text-align:right}
+.bt,.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+input{flex:1;min-width:70px;padding:7px;border:1px solid var(--ln);border-radius:5px;background:var(--bg);color:var(--tx);font-size:15px}
+.sub{border-bottom:1px dashed var(--ln);margin-bottom:6px}
+#ts{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:6px;z-index:9;max-width:90vw}
+#ts[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+.stage{position:relative}
+#dl{position:absolute;inset:0;pointer-events:none;font-family:'Pixelify Sans',system-ui,sans-serif}#dl[hidden]{display:none}
+#nb{position:absolute;left:2%;right:2%;top:5%;background:#fff;border:3px solid #8a5a2b;border-radius:16px;padding:20px 24px 16px;color:#1e63b5;font-weight:700;font-size:clamp(15px,1.5vw,19px);line-height:1.45;letter-spacing:.2px;pointer-events:auto}
+#nb::after{content:"";position:absolute;bottom:-14px;left:var(--tl,20%);border:10px solid transparent;border-top:14px solid #8a5a2b;border-bottom:0}
+#nn{position:absolute;left:14px;top:-16px;background:#1e63b5;color:#fff;border-radius:10px;padding:3px 16px;font-size:14px;line-height:1.2}
+#ch{position:absolute;right:2%;bottom:3%;width:min(52%,340px);display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.cb{background:#fff;color:#6b3b12;border:3px solid #8a5a2b;border-radius:18px;padding:8px 14px;font-weight:700;font-size:clamp(13px,1.25vw,16px);line-height:1.3;letter-spacing:.2px;text-align:center}
+.cb:first-child{background:#cfe8fb}.cb.p{background:#fbd3d8}
+#ch .row{margin:0;flex-wrap:nowrap}#ch input{border:3px solid #8a5a2b;border-radius:20px;background:#fff;color:#6b3b12}
+#tr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:4;overflow:hidden;border-radius:6px;text-align:center;font-family:'Pixelify Sans',system-ui,sans-serif;pointer-events:all}
+#trf{position:absolute;inset:-50%;pointer-events:none}
+#trt{position:relative;font-size:clamp(18px,4vw,30px);font-weight:700;letter-spacing:1px;text-shadow:0 0 14px rgba(0,0,0,.5)}
+#trs{position:relative;font-style:normal;font-size:clamp(12px,2vw,16px);opacity:.92;padding:0 12px}
+#end{position:fixed;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:18px;background:radial-gradient(circle at 50% 30%,#fff3b0,#f7c948 35%,#7a4a10 80%,#1c1208);color:#2b1a05;font-family:'Pixelify Sans',system-ui,sans-serif;overflow:hidden}
+#end h1{margin:0;font-size:clamp(28px,7vw,56px);letter-spacing:3px;text-shadow:0 3px 0 rgba(255,255,255,.5)}
+#end h2{margin:0;font-size:clamp(16px,3vw,24px)} #end p{margin:0;max-width:560px;line-height:1.5}
+#end .st{display:flex;flex-wrap:wrap;gap:8px;justify-content:center} #end .st span{background:rgba(255,255,255,.55);border-radius:8px;padding:6px 12px;font-size:14px}
+#end .bt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px} #end button{border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;background:#2b1a05;color:#fff3b0} #end button.g{background:rgba(255,255,255,.6);color:#2b1a05}
+#end .cf{position:absolute;top:-20px;width:10px;height:14px;opacity:.9;animation:fall linear infinite} @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+/* ===== Tema "Cozy" (aset: Garden Cozy Kit, lihat ui/CREDITS.txt) ===== */
+:root,:root:not([data-theme=light]),:root[data-theme=dark]{--bg:#b0f9d1;--pn:#fff6dc;--tx:#4a3049;--ac:#ff9f43;--ln:#745573;--ok:#2f9e44;--pl:#745573;--gr:#92ec8f}
+body{background:#b0f9d1 url(ui/bg.png) center bottom/cover no-repeat fixed;color:var(--tx);min-height:100vh;font-size:15px}
+h1,h3,.chip,button,#bar{font-family:'Gluten','Pixelify Sans',ui-rounded,system-ui,sans-serif}
+header,main,footer{position:relative;z-index:1}
+header{max-width:1800px;margin:0 auto;padding:12px 16px 4px;gap:10px 18px}
+.ttl{border:18px solid transparent;border-image:url(ui/panel.png) 30 fill/18px round;padding:0 8px;filter:drop-shadow(0 4px 0 rgba(90,60,90,.2))}
+h1{font-size:clamp(18px,3.1vw,28px);font-weight:800;color:#fff;letter-spacing:.5px;line-height:1.15;text-shadow:-2px -2px 0 var(--pl),2px -2px 0 var(--pl),-2px 2px 0 var(--pl),2px 2px 0 var(--pl),0 3px 0 var(--pl)}
+#chips{gap:6px;align-items:center}
+.chip{width:36px;height:38px;padding:0;border:0;border-radius:0;display:grid;place-items:center;background:url(ui/btn2.png) center/100% 100% no-repeat;color:var(--tx);font-size:15px;font-weight:700;opacity:.8}
+.chip.on{background:url(ui/btn.png) center/100% 100% no-repeat;color:var(--tx);opacity:1}
+.chip.cur{background:url(ui/btn.png) center/100% 100% no-repeat;color:var(--tx);opacity:1;transform:scale(1.18);filter:drop-shadow(0 0 0 #fff) drop-shadow(0 3px 0 #ff9f43);animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:scale(1.18) translateY(-3px)}}
+main{max-width:1800px;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:0 16px 8px}
+section{--cw:min(100%,max(520px,calc((100vh - 228px)*1.6667 + 56px)));display:flex;flex-direction:column;align-items:center;min-width:0}
+#bar,.frame,#pad{width:100%;max-width:var(--cw)}
+#bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-weight:700;padding:2px 0 8px;color:var(--tx)}
+#bar .st{display:inline-flex;align-items:center;gap:6px;background:var(--pn);border:3px solid var(--pl);border-radius:999px;padding:2px 14px 2px 8px;font-size:14px;box-shadow:0 3px 0 rgba(90,60,90,.22)}
+.ic{width:22px;height:22px;display:inline-block;background:center/contain no-repeat;flex:none}
+.i-star{background-image:url(ui/star.png)}.i-coin{background-image:url(ui/coin.png)}.i-ray{background-image:url(ui/ray.png)}.i-x{background-image:url(ui/x.png);width:18px;height:18px}
+.i-car{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 8c-2 0-8 3-9 14 8-3 12-9 12-11z' fill='%23ff9f43' stroke='%23745573' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M15 8c0-3 1-5 3-6M16 9c2-2 4-3 6-2M16 10c3 0 4 1 5 3' stroke='%232f9e44' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E")}
+.frame{border:22px solid transparent;border-image:url(ui/panel.png) 30 fill/22px round;padding:4px;box-sizing:border-box;filter:drop-shadow(0 6px 0 rgba(90,60,90,.22))}
+#cv{border:4px solid var(--pl);border-radius:12px;background:#1c2438}
+#tr{border-radius:12px}
+aside{border:20px solid transparent;border-image:url(ui/panel.png) 30 fill/20px round;background:none;border-radius:0;padding:4px 8px;font-size:14px;line-height:1.55;color:var(--tx);filter:drop-shadow(0 6px 0 rgba(90,60,90,.22));align-self:start}
+aside h3{font-size:18px;font-weight:800;color:#fff;margin:0 0 6px;text-shadow:-1.5px -1.5px 0 var(--pl),1.5px -1.5px 0 var(--pl),-1.5px 1.5px 0 var(--pl),1.5px 1.5px 0 var(--pl),0 2px 0 var(--pl)}
+aside code{min-height:3.4em;background:var(--pn);border:3px solid var(--pl);border-radius:12px;padding:8px 10px;color:var(--tx);font:13px/1.55 ui-monospace,Consolas,monospace}
+button{background:none;color:var(--tx);border:13px solid transparent;border-image:url(ui/btn.png) 36 fill/13px round;border-radius:0;padding:0 8px;font-size:15px;font-weight:700;min-height:20px;filter:drop-shadow(0 3px 0 rgba(90,60,90,.2));transition:transform .08s,filter .12s}
+button:hover{transform:translateY(-1px);filter:drop-shadow(0 4px 0 rgba(90,60,90,.25)) brightness(1.04)}
+button:active{border-image-source:url(ui/btn-press.png);transform:translateY(2px);filter:none}
+button.g{border:13px solid transparent;border-image:url(ui/btn2.png) 36 fill/13px round;color:var(--tx);background:none}
+button.g:active{border-image-source:url(ui/btn2-press.png)}
+button.bk::before,button.rs::before{content:"";display:inline-block;width:20px;height:20px;margin-right:6px;vertical-align:-4px;background:center/contain no-repeat}
+button.bk::before{background-image:url(ui/note.png)}button.rs::before{background-image:url(ui/ret.png)}
+#m{background:rgba(70,45,80,.5)}
+#mb{background:none;border:24px solid transparent;border-image:url(ui/panel.png) 30 fill/24px round;border-radius:0;padding:2px 6px;color:var(--tx);max-height:90vh}
+#mb h3{font-weight:800;font-size:20px}
+.lg{background:var(--pn);border:3px solid var(--pl);border-radius:12px}
+input{background:var(--pn);color:var(--tx);border:3px solid var(--pl);border-radius:12px}
+.sub{border-bottom:2px dashed var(--pl)}
+#ts{background:#5a3f5e;color:#fff6dc;border:3px solid var(--pl);border-radius:16px;font-family:'Gluten',system-ui,sans-serif;box-shadow:0 4px 0 rgba(90,60,90,.3)}
+footer{max-width:1800px;margin:0 auto;padding:0 16px 6px;text-align:center;font-size:12px;color:#4a3049;opacity:.8}
+.bfs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bf{position:absolute;left:0;top:0;width:40px;height:40px;background:url(ui/bf-o.png) 0 0/80px 40px no-repeat;animation:flap .45s steps(1) infinite,fly1 34s linear infinite;opacity:.95}
+.bf.p{background-image:url(ui/bf-p.png);animation:flap .5s steps(1) infinite,fly2 42s linear infinite -14s}
+.bf.t{background-image:url(ui/bf-t.png);animation:flap .4s steps(1) infinite,fly3 38s linear infinite -26s}
+@keyframes flap{0%{background-position:0 0}50%{background-position:-40px 0}}
+@keyframes fly1{0%{transform:translate(-8vw,72vh)}20%{transform:translate(18vw,58vh)}40%{transform:translate(38vw,70vh)}60%{transform:translate(60vw,52vh)}80%{transform:translate(82vw,64vh)}100%{transform:translate(108vw,46vh)}}
+@keyframes fly2{0%{transform:translate(108vw,22vh)}25%{transform:translate(78vw,34vh)}50%{transform:translate(52vw,18vh)}75%{transform:translate(24vw,30vh)}100%{transform:translate(-8vw,14vh)}}
+@keyframes fly3{0%{transform:translate(-8vw,38vh)}30%{transform:translate(26vw,50vh)}60%{transform:translate(64vw,34vh)}100%{transform:translate(108vw,56vh)}}
+@media(max-width:820px){main{grid-template-columns:1fr}section{--cw:100%}.frame{border-width:16px;border-image-width:16px}.chip{width:31px;height:33px;font-size:13px}#chips{gap:3px}}
+@media(prefers-reduced-motion:reduce){.bfs{display:none}.chip.cur{animation:none}button{transition:none}}
+/* ===== Overlay Login (Tema Cozy) ===== */
+#login-screen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#b0f9d1 url(ui/bg.png) center bottom/cover no-repeat fixed;color:var(--tx)}
+#login-screen[hidden]{display:none}
+#login-screen .lg-icon{width:76px;height:76px;border-radius:20px;background:var(--pn);border:4px solid var(--pl);display:grid;place-items:center;font-size:40px;box-shadow:0 5px 0 rgba(90,60,90,.22)}
+#login-screen .lg-sub{font-family:'Pixelify Sans',monospace;font-size:16px;font-weight:700;letter-spacing:4px;color:var(--ok);text-shadow:0 2px 0 rgba(255,255,255,.8)}
+#login-screen h2.lg-title{margin:0;font-family:'Gluten','Pixelify Sans',sans-serif;font-size:clamp(30px,5.5vw,52px);font-weight:800;letter-spacing:2.5px;color:#fff;text-shadow:-2.5px -2.5px 0 var(--pl),2.5px -2.5px 0 var(--pl),-2.5px 2.5px 0 var(--pl),2.5px 2.5px 0 var(--pl),0 5px 0 var(--pl)}
+#login-screen .lg-desc{max-width:500px;margin:0;font-family:'Pixelify Sans',system-ui,sans-serif;font-size:15px;line-height:1.5;letter-spacing:.5px;color:var(--tx);background:rgba(255,246,220,.78);padding:8px 16px;border-radius:14px;border:2px solid var(--pl)}
+#login-card{width:min(100%,390px);border:24px solid transparent;border-image:url(ui/panel.png) 30 fill/24px round;padding:6px 10px 8px;display:flex;flex-direction:column;gap:10px;text-align:left;filter:drop-shadow(0 6px 0 rgba(90,60,90,.25))}
+#login-card label{display:block;font-family:'Pixelify Sans',monospace;font-size:12.5px;font-weight:700;letter-spacing:1.5px;color:var(--pl);margin-bottom:4px}
+#login-card input{width:100%;box-sizing:border-box;padding:10px 12px;border:3px solid var(--pl);border-radius:12px;background:var(--pn);color:var(--tx);font:15px/1.2 'Pixelify Sans',ui-monospace,monospace;letter-spacing:.8px}
+#login-card .lg-btn{width:100%;margin-top:6px;font-size:16px;letter-spacing:1.2px;padding:2px 10px}
+#login-err{color:#c92a2a;font-size:13px;font-weight:700;text-align:center;min-height:18px;margin:0}
+#login-screen .lg-note{max-width:420px;margin:0;font-family:'Pixelify Sans',system-ui,sans-serif;font-size:13px;letter-spacing:.4px;color:var(--tx);opacity:.85}
+</style></head><body>
+<div id="login-screen">
+  <div class="lg-icon" aria-hidden="true">🐰</div>
+  <div class="lg-sub">PETUALANGAN</div>
+  <h2 class="lg-title">VECTOR VALLEY</h2>
+  <p class="lg-desc">Bantu Kelly si kelinci menembus kebun, parit, gudang, dan menara demi Wortel Emas. Senjatanya: aljabar linear.</p>
+  <form id="login-card" autocomplete="off">
+    <div>
+      <label for="lg-user">NAMA PEMAIN / NIM</label>
+      <input id="lg-user" type="text" placeholder="mis. kayla108" required>
+    </div>
+    <div>
+      <label for="lg-pass">KATA SANDI</label>
+      <input id="lg-pass" type="password" placeholder="••••••" required>
+    </div>
+    <p id="login-err" role="alert"></p>
+    <button type="submit" class="lg-btn" id="lg-submit">▶ MULAI / LANJUTKAN</button>
+  </form>
+  <p class="lg-note">Nama baru = akun baru. Pakai nama dan sandi yang sama untuk memuat progres.</p>
+</div>
+<div class="bfs" aria-hidden="true"><i class="bf"></i><i class="bf p"></i><i class="bf t"></i></div>
+<header><div class="ttl"><h1>Vector Valley · Kelinci Maling Wortel</h1></div><div id="chips"></div><button class="g bk" id="nbk">Buku catatan</button></header>
+<main><section><div id="bar"></div><div class="frame"><div class="stage"><canvas id="cv" width="800" height="480"></canvas><div id="dl" hidden><div id="nb"><span id="nn"></span><span id="nt"></span></div><div id="ch"></div></div><div id="tr"><div id="trf"></div><b id="trt"></b><i id="trs"></i></div></div></div>
+<div id="pad"><button data-k="a">◀</button><button data-k="w">▲</button><button data-k="s">▼</button><button data-k="d">▶</button><button data-k="e">E</button><button data-k="j">Serang</button><button data-k="shift">Pelan</button></div></section>
+<aside><h3>Panel vektor</h3><code id="vp"></code><h3 style="margin-top:10px">Cara main</h3>
+<p style="margin:0">Kelly bergerak dengan <b>melompat</b>: tahan WASD atau panah untuk lompat berurutan. Tahan <b>Shift</b> untuk lompatan kecil (mengendap, lebih sulit terdengar). Tekan <b>E</b> dekat hewan atau panel. Satu dunia luas: jelajahi kebun, parit, gudang, dan menara. Tekan <b>Spasi</b> atau <b>J</b> untuk menyerang semak, peti, dan pohon (dapat koin dan hati). Tekan <b>M</b> untuk peta besar. Gerbang terbuka saat misi area selesai. Buku catatan terisi tiap panel selesai.</p>
+<p style="margin:8px 0 0"><button class="g rs" id="rs">Mulai ulang</button></p></aside></main>
+<footer>Aset UI: Garden Cozy Kit oleh Mandinhart · Sprite game: aset kelompok</footer>
+<div id="end"></div><div id="m" hidden><div id="mb"></div></div><div id="ts" hidden></div>
+<style>#wasmerr[hidden]{display:none!important}</style><div id="wasmerr" hidden style="position:fixed;inset:0;z-index:99;background:#2a1f33;color:#fff6dc;display:grid;place-items:center;padding:24px;font:16px/1.6 system-ui,sans-serif;text-align:center"><div style="max-width:560px"><h2 style="margin:0 0 8px">Mesin Rust belum dibuild</h2><p>Logika game (vektor, soal, kunci jawaban) ada di Rust/WASM. Jalankan sekali dari folder proyek:</p><p><code>.\build_wasm.ps1</code> (Windows) atau <code>./build_wasm.sh</code></p><p>Lalu muat ulang halaman ini. Detail ada di CARA_JALANKAN.md.</p><p id="wasmerr-d" style="opacity:.7;font-size:13px"></p></div></div>
+<script src="pkg/game_wasm.js" onerror="window.VV_FAIL='pkg/game_wasm.js tidak ditemukan'"></script>
+<script src="pkg/game_wasm_b64.js" onerror="window.VV_FAIL='pkg/game_wasm_b64.js tidak ditemukan'"></script>
+<script>
+/* Muat WASM dari base64 (jalan juga saat index.html dibuka langsung dari folder), lalu muat skrip game berurutan. */
+(function(){
+ const fail=m=>{document.getElementById('wasmerr-d').textContent=String(m||'');document.getElementById('wasmerr').hidden=false};
+ if(window.VV_FAIL||typeof wasm_bindgen!=='function'||!window.VV_WASM_B64)return fail(window.VV_FAIL||'pkg belum ada');
+ const bytes=Uint8Array.from(atob(window.VV_WASM_B64),c=>c.charCodeAt(0));
+ wasm_bindgen({module_or_path:bytes}).then(()=>{
+  window.VV=wasm_bindgen;
+  ['sfx.js','atlas.js','game.js','battle.js'].reduce((p,src)=>p.then(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error(src+' gagal dimuat'));document.body.appendChild(e)})),Promise.resolve()).catch(fail);
+ }).catch(fail);
+})();
+</script>
+<script>
+(function(){
+  const scr=document.getElementById('login-screen');
+  const form=document.getElementById('login-card');
+  const err=document.getElementById('login-err');
+  const btn=document.getElementById('lg-submit');
+  if(!scr||!form)return;
+  fetch('/api/login',{credentials:'same-origin'}).then(r=>{
+    if(r.ok)scr.hidden=true;
+  }).catch(()=>{});
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    err.textContent='';
+    btn.disabled=true;
+    const username=document.getElementById('lg-user').value.trim();
+    const password=document.getElementById('lg-pass').value;
+    try{
+      const res=await fetch('/api/login',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        credentials:'same-origin',
+        body:JSON.stringify({username,password})
+      });
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok){
+        err.textContent=data.error||data.message||'Login gagal. Cek nama & kata sandi.';
+        return;
+      }
+      scr.hidden=true;
+    }catch(_){
+      err.textContent='Server Rust belum jalan. Jalankan cargo run di folder server.';
+    }finally{
+      btn.disabled=false;
+    }
+  });
+})();
+</script>
+</body></html>

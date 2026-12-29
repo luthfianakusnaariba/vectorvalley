@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Vector Valley: Misi Penyelamatan Wortel Emas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --bg: #f4f1e6;
+    --panel: #fffdf7;
+    --ink: #4a3321;
+    --border: #9a6d43;
+    --blue: #1f6ec2;
+    --blue-soft: #d2ebff;
+    --pink-soft: #ffd9e0;
+    --accent: #f08a3b;
+    --ok: #3ea35f;
+    --danger: #d94848;
+  }
+  * { box-sizing: border-box; }
+  /* Pastikan elemen dengan atribut hidden benar-benar tersembunyi */
+  [hidden], #modal[hidden], #dl[hidden], #toast[hidden] {
+    display: none !important;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Fredoka', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .font-pixel { font-family: 'Pixelify Sans', sans-serif; }
+  canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 3;
+  }
+  .cozy-card {
+    background: var(--panel);
+    border: 3px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 5px 0 rgba(74, 51, 33, 0.14);
+  }
+  .cozy-btn {
+    border: 3px solid #8a5a2b;
+    border-radius: 999px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(138, 90, 43, 0.25);
+    transition: transform 0.08s ease;
+  }
+  .cozy-btn:hover { transform: translateY(-1px); }
+  .cozy-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(138, 90, 43, 0.25); }
+  #nb::after {
+    content: "";
+    position: absolute;
+    bottom: -16px;
+    left: var(--tl, 22%);
+    border: 10px solid transparent;
+    border-top: 14px solid #8a5a2b;
+    border-bottom: 0;
+  }
+  #nb::before {
+    content: "";
+    position: absolute;
+    bottom: -11px;
+    left: calc(var(--tl, 22%) + 2px);
+    border: 8px solid transparent;
+    border-top: 11px solid #ffffff;
+    border-bottom: 0;
+    z-index: 2;
+  }
+</style>
+</head>
+<body class="p-2 sm:p-4">
+
+  <!-- HEADER ATAS -->
+  <header class="cozy-card max-w-6xl w-full mx-auto px-4 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-3 flex-wrap">
+      <h1 class="font-pixel text-lg sm:text-xl font-bold text-[#1f6ec2] m-0">
+        Vector Valley: Wortel Emas
+      </h1>
+      <span id="hdr-level" class="px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-bold bg-[#d2ebff] text-[#174b87] border-2 border-[#1f6ec2]">
+        Level 1: Ladang
+      </span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
+      <span id="hdr-item" class="px-2.5 py-1 rounded-xl bg-[#fff3d6] border-2 border-[#c98b32]">Wortel: 0/5</span>
+      <span id="hdr-coin" class="px-2.5 py-1 rounded-xl bg-[#fef7e0] border-2 border-[#d4a33b]">Koin: 0</span>
+      <span id="hdr-state" class="px-2.5 py-1 rounded-xl bg-[#e3f5e8] border-2 border-[#3ea35f] text-[#22663a]">Sembunyi: OFF</span>
+      <button id="btn-reset" class="cozy-btn bg-[#f08a3b] text-white px-3.5 py-1 text-xs sm:text-sm border-[#a85418]">
+        Mulai Ulang
+      </button>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-[1fr_290px] gap-3.5 items-start">
+
+    <!-- STAGE GAME -->
+    <section class="relative cozy-card overflow-hidden p-0 border-4">
+      <canvas id="cv" width="640" height="384"></canvas>
+
+      <!-- BUBBLE CHAT COZY -->
+      <div id="dl" hidden class="absolute inset-0 pointer-events-none z-10">
+        <div id="nb" class="absolute left-[4%] right-[4%] top-[4%] bg-white border-4 border-[#8a5a2b] rounded-2xl px-5 pt-5 pb-4 text-[#1e63b5] font-bold text-sm sm:text-lg shadow-md pointer-events-auto">
+          <span id="nn" class="absolute left-4 -top-4 bg-[#1e63b5] text-white rounded-xl px-4 py-0.5 text-xs sm:text-sm shadow"></span>
+          <span id="nt"></span>
+        </div>
+        <div id="ch" class="absolute right-[4%] bottom-[4%] w-[min(56%,300px)] flex flex-col gap-2 pointer-events-auto"></div>
+      </div>
+
+      <!-- KONTROL SENTUH (MOBILE) -->
+      <div class="flex lg:hidden items-center justify-between px-3 py-2 bg-[#f5efe2] border-t-2 border-[#dfd1b8]">
+        <div class="grid grid-cols-3 gap-1">
+          <div></div>
+          <button class="touch-btn w-10 h-10 rounded-xl bg-white border-2 border-[#9a6d43] font-bold" data-k="w">▲</button>
+          <div></div>
+          <button class="touch-btn w-10 h-10 rounded-xl bg-white border-2 border-[#9a6d43] font-bold" data-k="a">◀</button>
+          <button class="touch-btn w-10 h-10 rounded-xl bg-white border-2 border-[#9a6d43] font-bold" data-k="s">▼</button>
+          <button class="touch-btn w-10 h-10 rounded-xl bg-white border-2 border-[#9a6d43] font-bold" data-k="d">▶</button>
+        </div>
+        <div class="flex gap-2">
+          <button id="touch-sneak" class="cozy-btn px-3 py-2 text-xs bg-[#e3f5e8] text-[#22663a]">SHIFT</button>
+          <button id="touch-act" class="cozy-btn px-4 py-2 text-sm bg-[#d2ebff] text-[#174b87]">E</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL KANAN -->
+    <aside class="cozy-card p-3.5 flex flex-col gap-3">
+      <div>
+        <h2 class="font-pixel text-base font-bold text-[#1f6ec2] mb-1.5">Misi Aktif</h2>
+        <div id="mission-list" class="flex flex-col gap-2 text-xs sm:text-sm"></div>
+      </div>
+
+      <div class="border-t-2 border-[#e6dac3] pt-2.5">
+        <h2 class="font-pixel text-base font-bold text-[#1f6ec2] mb-1.5">Status Kelinci</h2>
+        <div id="bunny-status" class="bg-[#f5efe2] border-2 border-[#dfd1b8] rounded-xl p-2.5 font-mono text-xs leading-relaxed whitespace-pre-wrap"></div>
+      </div>
+
+      <div class="border-t-2 border-[#e6dac3] pt-2.5">
+        <h2 class="font-pixel text-base font-bold text-[#1f6ec2] mb-1">Panduan Kontrol</h2>
+        <ul class="text-xs space-y-1 m-0 pl-4 list-disc">
+          <li><b>WASD / Panah:</b> Bergerak</li>
+          <li><b>Tahan Shift:</b> Mengendap &amp; Sembunyi di semak</li>
+          <li><b>E:</b> Interaksi hewan / buka puzzle</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL PUZZLE & VICTORY -->
+  <div id="modal" hidden class="fixed inset-0 bg-[#4a3321]/50 grid place-items-center p-4 z-20">
+    <div id="modal-box" class="cozy-card max-w-md w-full p-5 border-4 border-[#8a5a2b]"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" hidden class="fixed left-1/2 bottom-5 -translate-x-1/2 bg-[#1e63b5] text-white border-2 border-white rounded-full px-5 py-2 font-bold text-sm shadow-lg z-30"></div>
+
+<script>
+// =========================================================
+// VECTOR VALLEY: MISI PENYELAMATAN WORTEL EMAS
+// 3 Level x Maksimal 2 Misi, 1 Hewan Pemandu per Level
+// =========================================================
+const TS = 32;
+const cv = document.getElementById('cv');
+const cx = cv.getContext('2d');
+cx.imageSmoothingEnabled = false;
+
+const $ = id => document.getElementById(id);
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const V = (x, y) => ({ x, y });
+const add = (a, b) => V(a.x + b.x, a.y + b.y);
+const sub = (a, b) => V(a.x - b.x, a.y - b.y);
+const mul = (a, s) => V(a.x * s, a.y * s);
+const dot = (a, b) => a.x * b.x + a.y * b.y;
+const nrm = a => Math.hypot(a.x, a.y);
+const unit = a => { const n = nrm(a); return n < 1e-6 ? V(0, 0) : mul(a, 1 / n); };
+
+// Peta 20x12 (640x384)
+// # = dinding/pagar, T = pohon, b = semak (tempat sembunyi), ~ = sungai, c = wortel
+const MAPS = [
+  {
+    name: 'Level 1: Ladang Pak Tani',
+    short: 'Level 1: Ladang',
+    rows: [
+      "####################",
+      "#S..T..c..~..HHHHH.#",
+      "#.......b.~..H...H.#",
+      "#..c..b...~..H.D.H.#",
+      "#.b.......~........#",
+      "#...bb....~..c.....#",
+      "#T..bb.c..~..b.....#",
+      "#.........~........#",
+      "#.c...b...~..b..T..#",
+      "#.......T.~....c...#",
+      "#..T..b...~..b.....#",
+      "####################"
+    ]
+  },
+  {
+    name: 'Level 2: Dalam Rumah & Gudang',
+    short: 'Level 2: Gudang',
+    rows: [
+      "####################",
+      "#..................#",
+      "#..#...............#",
+      "#..#........L......#",
+      "#..#........L......#",
+      "#...........L......#",
+      "#...........L......#",
+      "#...........L......#",
+      "#..#........L.....D#",
+      "#..#...............#",
+      "#B.................#",
+      "####################"
+    ]
+  },
+  {
+    name: 'Level 3: Ruang Rahasia & Cermin',
+    short: 'Level 3: Ruang Bos',
+    rows: [
+      "####################",
+      "#..................#",
+      "#..r...r....r...r..#",
+      "#..................#",
+      "#..................#",
+      "#..................#",
+      "#..................#",
+      "#..................#",
+      "#..r...r....r...r..#",
+      "#..................#",
+      "#B.................#",
+      "####################"
+    ]
+  }
+];
+
+// Hewan Pemandu (1 per level)
+const NPCS = [
+  {
+    sc: 0, x: 3, y: 9, kind: 'cow', nm: 'Mbok Sapi',
+    tp: [
+      ['Jual 5 Wortel (T01)', '@T01'],
+      ['Apa misi di ladang?', 'Panen 5 wortel dulu sambil hindari Pak Tani! Kalau ketahuan, sembunyi di semak sambil tahan Shift. Setelah itu buka pintu rumah di kanan atas (T07).'],
+      ['Tutup', null]
+    ]
+  },
+  {
+    sc: 1, x: 4, y: 9, kind: 'sheep', nm: 'Wolly (Domba)',
+    tp: [
+      ['Info Brankas & Laser', 'Brankas di kiri menyimpan Kartu Akses (T02). Matikan Panel Laser (T04) supaya laser merah hilang dan kamu bisa masuk Pintu Rahasia!'],
+      ['Hati-hati apa?', 'Kucing Penjaga bolak-balik di lorong tengah. Jangan sampai tertangkap!'],
+      ['Tutup', null]
+    ]
+  },
+  {
+    sc: 2, x: 3, y: 9, kind: 'goat', nm: 'Gembul (Kambing)',
+    tp: [
+      ['Kelemahan Bos Robot?', 'Bos Robot punya perisai energi! Aktifkan Cermin Ajaib (T12) dulu untuk memantulkan cahaya dan memecahkan perisainya.'],
+      ['Setelah perisai pecah?', 'Dekati Bos Robot Markov dan jawab nilai eigen stasionernya (T13) untuk merebut Wortel Emas!'],
+      ['Tutup', null]
+    ]
+  }
+];
+
+// Objek Misi Interaktif (2 per level)
+const STATIONS = [
+  { sc: 0, x: 15, y: 3, id: 'T07', kind: 'door', nm: 'Pintu Rumah Pak Tani' },
+  { sc: 1, x: 3, y: 4, id: 'T02', kind: 'chest', nm: 'Brankas Kode' },
+  { sc: 1, x: 10, y: 4, id: 'T04', kind: 'plate', nm: 'Panel Laser' },
+  { sc: 2, x: 8, y: 5, id: 'T12', kind: 'mirror', nm: 'Cermin Ajaib' },
+  { sc: 2, x: 15, y: 5, id: 'T13', kind: 'boss', nm: 'Bos Robot Markov' }
+];
+
+// Soal Aljabar Linear
+const PUZZLES = {
+  T01() {
+    const s = [R(2, 5), R(2, 4), R(1, 2)];
+    const h = [3, 5, 10];
+    return {
+      t: 'Misi T01 · Lapak Mbok Sapi',
+      q: `Hitung total pendapatan wortel S · hᵀ.\nStok S = (${s.join(', ')}), Harga h = (${h.join(', ')}) koin.`,
+      a: [s[0]*h[0] + s[1]*h[1] + s[2]*h[2]],
+      h: `${s[0]}·${h[0]} + ${s[1]}·${h[1]} + ${s[2]}·${h[2]} = ${s[0]*h[0] + s[1]*h[1] + s[2]*h[2]}`
+    };
+  },
+  T07() {
+    return {
+      t: 'Misi T07 · Kunci Pintu Rumah',
+      q: `Hitung vektor normal n = u × v dari u = (1, 0, 0) dan v = (0, 1, 0).\nMasukkan 3 komponen (x, y, z):`,
+      a: [0, 0, 1],
+      h: 'i × j = k, sehingga vektor normalnya adalah (0, 0, 1).'
+    };
+  },
+  T02() {
+    return {
+      t: 'Misi T02 · Bobol Brankas (Cramer 2×2)',
+      q: `Diberikan matriks A = [[2, 1], [1, 3]] dan sistem 2x+y=5, x+3y=5.\nIsi berurutan: det(A), nilai x, dan nilai y:`,
+      a: [5, 2, 1],
+      h: 'det(A) = (2·3)-(1·1) = 5. Dengan Cramer didapat x = 2 dan y = 1.'
+    };
+  },
+  T04() {
+    return {
+      t: 'Misi T04 · Matikan Panel Laser',
+      q: `Klasifikasi solusi SPL berikut:\nx + y = 2 dan 2x + 2y = 5.\nPilih: 1 = Solusi tunggal, 2 = Tak hingga, 3 = Tidak ada solusi`,
+      a: [3],
+      h: 'Garis sejajar (2x+2y=4 ≠ 5), jadi tidak ada solusi (jawab: 3).'
+    };
+  },
+  T12() {
+    return {
+      t: 'Misi T12 · Aktifkan Cermin Ajaib',
+      q: `Lakukan refleksi sumbu-x (A = [[1,0],[0,-1]]) pada vektor v = (3, 4).\nIsi hasil bayangan (x', y'):`,
+      a: [3, -4],
+      h: 'Refleksi sumbu-x membalik tanda komponen y: (3, -4).'
+    };
+  },
+  T13() {
+    return {
+      t: 'Misi T13 · Kalahkan Bos Robot Markov',
+      q: `Berapa nilai eigen stasioner terbesar (λ₁) dari setiap matriks stokastik / Markov?`,
+      a: [1],
+      h: 'Setiap matriks stokastik Markov selalu memiliki nilai eigen terbesar λ₁ = 1.'
+    };
+  }
+};
+
+// State Game
+let S = {
+  sc: 0, car: 0, coin: 0, got: {}, sol: {},
+  card: false, laserOff: false, shieldBroken: false, won: false
+};
+const K = {};
+let paused = false, tk = 0, near = null, toastTimer = 0;
+let bunny = V(48, 80), vel = V(0, 0), flip = false;
+let hiddenInBush = false, nearBush = false;
+let enemy = null, alertLvl = 0, chasing = false;
+
+function spawnEnemy() {
+  if (S.sc === 0) {
+    enemy = {
+      kind: 'farmer',
+      p: V(13 * TS + 16, 6 * TS + 16),
+      a: V(13 * TS + 16, 6 * TS + 16),
+      z: V(17 * TS + 16, 9 * TS + 16),
+      toZ: true,
+      face: V(1, 0),
+      speed: 0.85,
+      chaseSpeed: 1.95
+    };
+  } else if (S.sc === 1) {
+    enemy = {
+      kind: 'cat',
+      p: V(7 * TS + 16, 2 * TS + 16),
+      a: V(7 * TS + 16, 2 * TS + 16),
+      z: V(7 * TS + 16, 9 * TS + 16),
+      toZ: true,
+      face: V(0, 1),
+      speed: 1.25,
+      chaseSpeed: 2.0
+    };
+  } else {
+    enemy = null;
+  }
+  alertLvl = 0;
+  chasing = false;
+}
+
+function goLevel(sc, tx, ty) {
+  S.sc = sc;
+  bunny = V(tx * TS + 16, ty * TS + 16);
+  vel = V(0, 0);
+  spawnEnemy();
+  updateUI();
+}
+
+function showToast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.hidden = true, 2600);
+}
+
+function closeOverlays() {
+  $('modal').hidden = true;
+  $('dl').hidden = true;
+  paused = false;
+  for (const k in K) K[k] = 0;
+}
+
+function getTile(x, y) {
+  const r = Math.floor(y / TS), c = Math.floor(x / TS);
+  const row = MAPS[S.sc].rows[r];
+  return row ? (row[c] || '#') : '#';
+}
+
+function isSolid(x, y) {
+  const offs = [[-9, -6], [9, -6], [-9, 9], [9, 9]];
+  return offs.some(([ox, oy]) => {
+    const ch = getTile(x + ox, y + oy);
+    if ('#THr'.includes(ch)) return true;
+    if (ch === 'L' && !S.laserOff) return true;
+    return false;
+  });
+}
+
+function updateUI() {
+  $('hdr-level').textContent = MAPS[S.sc].short;
+  $('hdr-coin').textContent = `Koin: ${S.coin}`;
+  if (S.sc === 0) {
+    $('hdr-item').textContent = `Wortel: ${S.car}/5`;
+    $('hdr-state').textContent = hiddenInBush ? 'Sembunyi: ON' : 'Sembunyi: OFF';
+    $('hdr-state').className = hiddenInBush
+      ? 'px-2.5 py-1 rounded-xl bg-[#1e63b5] border-2 border-[#124178] text-white'
+      : 'px-2.5 py-1 rounded-xl bg-[#e3f5e8] border-2 border-[#3ea35f] text-[#22663a]';
+  } else if (S.sc === 1) {
+    $('hdr-item').textContent = `Kartu: ${S.card ? '1/1' : '0/1'}`;
+    $('hdr-state').textContent = S.laserOff ? 'Laser: MATI' : 'Laser: AKTIF';
+    $('hdr-state').className = S.laserOff
+      ? 'px-2.5 py-1 rounded-xl bg-[#e3f5e8] border-2 border-[#3ea35f] text-[#22663a]'
+      : 'px-2.5 py-1 rounded-xl bg-[#ffe0e0] border-2 border-[#d94848] text-[#9e2222]';
+  } else {
+    $('hdr-item').textContent = `Wortel Emas: ${S.won ? '1/1' : '0/1'}`;
+    $('hdr-state').textContent = S.shieldBroken ? 'Perisai Bos: PECAH' : 'Perisai Bos: AKTIF';
+    $('hdr-state').className = S.shieldBroken
+      ? 'px-2.5 py-1 rounded-xl bg-[#e3f5e8] border-2 border-[#3ea35f] text-[#22663a]'
+      : 'px-2.5 py-1 rounded-xl bg-[#e8dcff] border-2 border-[#7c4dff] text-[#4527a0]';
+  }
+
+  // Checklist 2 misi per level
+  const missions = S.sc === 0
+    ? [
+        { done: !!S.sol.T01, text: 'Panen 5 wortel & temui Mbok Sapi (T01)' },
+        { done: !!S.sol.T07, text: 'Buka pintu rumah Pak Tani (T07)' }
+      ]
+    : S.sc === 1
+    ? [
+        { done: !!S.sol.T02, text: 'Bobol Brankas untuk Kartu Akses (T02)' },
+        { done: !!S.sol.T04, text: 'Matikan Panel Laser & masuk pintu (T04)' }
+      ]
+    : [
+        { done: !!S.sol.T12, text: 'Aktifkan Cermin Ajaib (T12)' },
+        { done: !!S.sol.T13, text: 'Lumpuhkan Bos Robot Markov (T13)' }
+      ];
+
+  $('mission-list').innerHTML = missions.map(m => `
+    <div class="flex items-start gap-2 p-2 rounded-xl border-2 ${m.done ? 'bg-[#e3f5e8] border-[#3ea35f] text-[#1f5c33]' : 'bg-white border-[#dfd1b8]'}">
+      <span class="font-bold">${m.done ? '✔' : '☐'}</span>
+      <span class="${m.done ? 'line-through opacity-80' : ''}">${m.text}</span>
+    </div>
+  `).join('');
+}
+
+function openChat(npc) {
+  $('modal').hidden = true; // Pastikan modal puzzle tertutup saat membuka dialog NPC
+  paused = true;
+  $('dl').hidden = false;
+  $('nn').textContent = npc.nm;
+  $('nt').textContent = `Halo Kelinci! Ada yang mau ditanyakan tentang misi di ${MAPS[S.sc].short}?`;
+  $('nb').style.setProperty('--tl', Math.max(8, Math.min(82, (npc.x * TS + 16) / 6.4 - 3)) + '%');
+  const ch = $('ch');
+  ch.innerHTML = npc.tp.map((t, i) => {
+    const bg = i === 0 ? 'bg-[#d2ebff] text-[#174b87]' : (i === npc.tp.length - 1 ? 'bg-[#ffd9e0] text-[#7a2c3b]' : 'bg-white text-[#6b3b12]');
+    return `<button class="cozy-btn px-4 py-1.5 text-xs sm:text-sm ${bg}" data-i="${i}">${t[0]}</button>`;
+  }).join('');
+  ch.onclick = e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const ans = npc.tp[+btn.dataset.i][1];
+    if (!ans) return closeOverlays();
+    if (ans === '@T01') {
+      closeOverlays();
+      if (S.car < 5) return showToast('Panen 5 wortel dulu di ladang!');
+      return openPuzzle('T01');
+    }
+    $('nt').textContent = ans;
+  };
+}
+
+function openPuzzle(id) {
+  $('dl').hidden = true; // Pastikan bubble chat tertutup saat membuka modal puzzle
+  const p = PUZZLES[id]();
+  paused = true;
+  $('modal').hidden = false;
+  $('modal-box').innerHTML = `
+    <h3 class="font-pixel text-xl font-bold text-[#1f6ec2] mb-2">${p.t}</h3>
+    <p class="text-sm whitespace-pre-line mb-3">${p.q}</p>
+    <div class="flex gap-2 flex-wrap mb-2">
+      ${p.a.map((_, i) => `<input class="ans flex-1 min-w-[70px] px-3 py-2 border-3 border-[#8a5a2b] rounded-xl font-bold text-sm" type="number" step="any" placeholder="Jawab ${i+1}">`).join('')}
+    </div>
+    <p id="puz-fb" class="text-xs font-bold text-[#d94848] min-h-[18px] mb-3"></p>
+    <div class="flex gap-2 flex-wrap">
+      <button id="puz-ok" class="cozy-btn bg-[#d2ebff] text-[#174b87] px-4 py-1.5 text-sm">Periksa</button>
+      <button id="puz-hint" class="cozy-btn bg-[#fef7e0] text-[#7a5410] px-4 py-1.5 text-sm">Langkah</button>
+      <button id="puz-close" class="cozy-btn bg-[#ffd9e0] text-[#7a2c3b] px-4 py-1.5 text-sm">Tutup</button>
+    </div>
+  `;
+  $('puz-ok').onclick = () => {
+    const vals = [...$('modal-box').querySelectorAll('.ans')].map(el => parseFloat(el.value));
+    const ok = vals.every((v, i) => !isNaN(v) && Math.abs(v - p.a[i]) <= 0.05);
+    if (!ok) {
+      $('puz-fb').textContent = 'Belum tepat! Cek lagi hitungannya atau klik tombol Langkah.';
+      return;
+    }
+    S.sol[id] = true;
+    S.coin += 10;
+    closeOverlays();
+
+    if (id === 'T01') {
+      showToast('Misi 1 selesai! Sekarang buka Pintu Rumah Pak Tani (T07).');
+    } else if (id === 'T07') {
+      showToast('Pintu rumah terbuka! Masuk ke dalam rumah...');
+      setTimeout(() => goLevel(1, 2, 10), 600);
+    } else if (id === 'T02') {
+      S.card = true;
+      showToast('Brankas terbuka! Dapat Kartu Akses (+10 Koin).');
+    } else if (id === 'T04') {
+      S.laserOff = true;
+      showToast('Laser merah mati! Silakan masuk Pintu Rahasia di kanan.');
+    } else if (id === 'T12') {
+      S.shieldBroken = true;
+      showToast('Cahaya Cermin Ajaib memecahkan perisai Bos Robot!');
+    } else if (id === 'T13') {
+      S.won = true;
+      showVictory();
+    }
+    updateUI();
+  };
+  $('puz-hint').onclick = () => {
+    $('puz-fb').className = 'text-xs font-bold text-[#1e63b5] min-h-[18px] mb-3';
+    $('puz-fb').textContent = 'Petunjuk: ' + p.h;
+  };
+  $('puz-close').onclick = closeOverlays;
+}
+
+function showVictory() {
+  paused = true;
+  $('modal').hidden = false;
+  $('modal-box').innerHTML = `
+    <div class="text-center">
+      <div class="text-5xl mb-2">🏆🥕✨</div>
+      <h3 class="font-pixel text-2xl font-bold text-[#1f6ec2] mb-2">MISI BERHASIL!</h3>
+      <p class="text-sm mb-3">
+        Bos Robot Markov telah dilumpuhkan! <b>Wortel Emas</b> berhasil direbut dan warga kelinci di <b>Vector Valley</b> kembali sejahtera.
+      </p>
+      <div class="bg-[#f5efe2] border-2 border-[#dfd1b8] rounded-xl p-3 text-sm font-bold mb-4">
+        Total Koin: ${S.coin} | Wortel Panen: ${S.car}/5 | Misi Selesai: 6/6
+      </div>
+      <button id="btn-replay" class="cozy-btn bg-[#3ea35f] text-white border-[#22663a] px-6 py-2 text-sm">
+        Main Lagi
+      </button>
+    </div>
+  `;
+  $('btn-replay').onclick = resetGame;
+}
+
+function interact() {
+  if (paused || !near) return;
+  if (near.tp) return openChat(near);
+  if (near.id === 'T07' && !S.sol.T01) return showToast('Selesaikan Misi 1 (Panen 5 wortel & Mbok Sapi) dulu!');
+  if (near.id === 'T13' && !S.shieldBroken) return showToast('Perisai Bos masih aktif! Aktifkan Cermin Ajaib (T12) dulu.');
+  if (S.sol[near.id]) return showToast('Misi ini sudah selesai!');
+  openPuzzle(near.id);
+}
+
+function resetGame() {
+  S = { sc: 0, car: 0, coin: 0, got: {}, sol: {}, card: false, laserOff: false, shieldBroken: false, won: false };
+  closeOverlays();
+  goLevel(0, 1, 2);
+}
+
+function step() {
+  if (paused) return;
+  tk++;
+
+  const sneaking = !!K['shift'];
+  const ix = (K['d'] || K['arrowright'] ? 1 : 0) - (K['a'] || K['arrowleft'] ? 1 : 0);
+  const iy = (K['s'] || K['arrowdown'] ? 1 : 0) - (K['w'] || K['arrowup'] ? 1 : 0);
+  let v = mul(unit(V(ix, iy)), sneaking ? 1.25 : 2.4);
+
+  // Arus sungai kecil di Level 1
+  if (S.sc === 0 && getTile(bunny.x, bunny.y + 8) === '~') {
+    v = add(v, V(0, 0.55));
+  }
+
+  let nx = bunny.x + v.x, ny = bunny.y + v.y;
+  if (isSolid(nx, bunny.y)) nx = bunny.x;
+  if (isSolid(nx, ny)) ny = bunny.y;
+  bunny = V(nx, ny);
+  vel = v;
+  if (Math.abs(v.x) > 0.1) flip = v.x < 0;
+
+  // Cek semak untuk bersembunyi di Level 1
+  nearBush = false;
+  if (S.sc === 0) {
+    for (let r = 0; r < 12; r++) {
+      for (let c = 0; c < 20; c++) {
+        if (MAPS[0].rows[r][c] === 'b' && Math.hypot(c * TS + 16 - bunny.x, r * TS + 16 - bunny.y) < 30) {
+          nearBush = true;
+        }
+      }
+    }
+  }
+  const prevHide = hiddenInBush;
+  hiddenInBush = nearBush && sneaking;
+  if (prevHide !== hiddenInBush) updateUI();
+
+  // Panen wortel Level 1
+  if (S.sc === 0) {
+    MAPS[0].rows.forEach((row, r) => [...row].forEach((ch, c) => {
+      const k = r + ',' + c;
+      if (ch === 'c' && !S.got[k] && Math.hypot(c * TS + 16 - bunny.x, r * TS + 16 - bunny.y) < 20) {
+        S.got[k] = true;
+        S.car++;
+        S.coin++;
+        updateUI();
+        showToast(`Dapat wortel segar! (${S.car}/5)`);
+      }
+    }));
+  }
+
+  // Transisi pintu Level 2 -> Level 3 & kembali
+  const curTile = getTile(bunny.x, bunny.y);
+  if (S.sc === 1 && curTile === 'D') {
+    if (!S.card) return showToast('Butuh Kartu Akses dari Brankas (T02)!');
+    if (!S.laserOff) return showToast('Matikan Panel Laser (T04) dulu!');
+    showToast('Memasuki Ruang Rahasia & Cermin Ajaib...');
+    return goLevel(2, 2, 10);
+  }
+  if (S.sc === 2 && curTile === 'B') return goLevel(1, 16, 8);
+  if (S.sc === 1 && curTile === 'B') return goLevel(0, 14, 4);
+
+  // AI Musuh (Patroli + Kerucut Pandang Dot Product + Kejar-kejaran)
+  if (enemy) {
+    const toB = sub(bunny, enemy.p);
+    const dist = nrm(toB);
+    const inCone = dist < (S.sc === 0 ? 128 : 95) && dot(unit(enemy.face), unit(toB)) > Math.cos(36 * Math.PI / 180);
+    const spotted = inCone && !hiddenInBush;
+
+    if (spotted) {
+      alertLvl = Math.min(1, alertLvl + 0.04);
+      chasing = true;
+    } else {
+      alertLvl = Math.max(0, alertLvl - (hiddenInBush ? 0.045 : 0.015));
+      if (alertLvl === 0) chasing = false;
+    }
+
+    if (chasing) {
+      const dir = unit(toB);
+      enemy.face = dir;
+      enemy.p = add(enemy.p, mul(dir, enemy.chaseSpeed));
+      if (dist < 18) {
+        showToast(S.sc === 0 ? 'Tertangkap Pak Tani! Kembali ke awal ladang.' : 'Tertangkap Kucing Penjaga!');
+        goLevel(S.sc, S.sc === 0 ? 1 : 2, S.sc === 0 ? 2 : 10);
+        return;
+      }
+    } else {
+      const target = enemy.toZ ? enemy.z : enemy.a;
+      const d = sub(target, enemy.p);
+      if (nrm(d) < 3) enemy.toZ = !enemy.toZ;
+      enemy.face = unit(d);
+      enemy.p = add(enemy.p, mul(enemy.face, enemy.speed));
+    }
+  }
+
+  // Cek objek dekat untuk tombol [E]
+  near = null;
+  [...NPCS, ...STATIONS].forEach(o => {
+    if (o.sc === S.sc && Math.hypot(o.x * TS + 16 - bunny.x, o.y * TS + 16 - bunny.y) < 46) near = o;
+  });
+
+  if (tk % 6 === 0) {
+    const stText = hiddenInBush ? 'SEMBUNYI' : chasing ? 'DIKEJAR!' : sneaking ? 'MENGENDAP' : 'AMAN';
+    $('bunny-status').textContent =
+      `Posisi   : (${bunny.x|0}, ${bunny.y|0})\n` +
+      `Kecepatan: ${nrm(vel).toFixed(2)} px/f\n` +
+      `Status   : ${stText}\n` +
+      (enemy ? `Waspada  : ${(alertLvl * 100)|0}%` : 'Bos Aktif: Markov');
+  }
+}
+
+// =========================================================
+// GAMBAR PIXEL-ART TAJAM DI CANVAS
+// =========================================================
+function drawHouse(x, y) {
+  // Bangunan Rumah Pak Tani di kanan atas (5x3 tile)
+  const w = 5 * TS, h = 3 * TS;
+  // Atap merah/coklat
+  cx.fillStyle = '#b54a3a';
+  cx.fillRect(x - 6, y, w + 12, 42);
+  cx.fillStyle = '#8f3327';
+  cx.fillRect(x - 6, y + 36, w + 12, 8);
+  // Detail genteng
+  cx.fillStyle = '#d1614f';
+  for (let i = 0; i < w; i += 18) cx.fillRect(x + i, y + 6, 12, 10);
+  // Dinding krem
+  cx.fillStyle = '#f2e2c4';
+  cx.fillRect(x, y + 44, w, h - 44);
+  cx.strokeStyle = '#7a5230';
+  cx.lineWidth = 3;
+  cx.strokeRect(x, y + 44, w, h - 44);
+  // Jendela kecil
+  cx.fillStyle = '#8ecae6';
+  cx.fillRect(x + 18, y + 58, 22, 20);
+  cx.fillRect(x + w - 40, y + 58, 22, 20);
+  cx.strokeRect(x + 18, y + 58, 22, 20);
+  cx.strokeRect(x + w - 40, y + 58, 22, 20);
+  // Pintu kayu utuh di tengah
+  const dx = x + w / 2 - 14, dy = y + 56;
+  cx.fillStyle = S.sol.T07 ? '#3d281a' : '#8f5a31';
+  cx.fillRect(dx, dy, 28, 40);
+  cx.strokeRect(dx, dy, 28, 40);
+  if (!S.sol.T07) {
+    cx.fillStyle = '#f5c75d';
+    cx.fillRect(dx + 20, dy + 20, 4, 4);
+  }
+}
+
+function drawTree(x, y) {
+  cx.fillStyle = 'rgba(0,0,0,0.14)';
+  cx.beginPath(); cx.ellipse(x + 16, y + 28, 12, 5, 0, 0, 7); cx.fill();
+  cx.fillStyle = '#7a5130'; cx.fillRect(x + 12, y + 16, 8, 13);
+  cx.fillStyle = '#3f8a4b'; cx.fillRect(x + 4, y + 2, 24, 18);
+  cx.fillStyle = '#5bb867'; cx.fillRect(x + 6, y, 20, 13);
+}
+
+function drawBush(x, y) {
+  cx.fillStyle = '#387d44'; cx.fillRect(x + 2, y + 9, 28, 18);
+  cx.fillStyle = '#54ab60'; cx.fillRect(x + 5, y + 6, 22, 15);
+  cx.fillStyle = '#75cc81'; cx.fillRect(x + 8, y + 8, 8, 6);
+}
+
+function drawCarrot(x, y) {
+  cx.fillStyle = '#48994d'; cx.fillRect(x - 3, y - 11, 6, 5);
+  cx.fillStyle = '#ff8c38'; cx.fillRect(x - 4, y - 6, 8, 9);
+  cx.fillStyle = '#d9621c'; cx.fillRect(x - 2, y + 3, 4, 4);
+}
+
+function drawBunny(x, y) {
+  cx.save();
+  cx.translate(x, y);
+  if (hiddenInBush) cx.globalAlpha = 0.45;
+  if (flip) cx.scale(-1, 1);
+  // Bayangan
+  cx.fillStyle = 'rgba(0,0,0,0.18)';
+  cx.beginPath(); cx.ellipse(0, 10, 10, 4, 0, 0, 7); cx.fill();
+  // Telinga panjang
+  cx.fillStyle = '#2b2b2b';
+  cx.fillRect(-7, -21, 5, 13); cx.fillRect(2, -21, 5, 13);
+  cx.fillStyle = '#8b929a';
+  cx.fillRect(-6, -20, 3, 11); cx.fillRect(3, -20, 3, 11);
+  cx.fillStyle = '#f2a6b3';
+  cx.fillRect(-5, -18, 2, 7); cx.fillRect(3, -18, 2, 7);
+  // Badan & kepala kelinci abu-abu
+  cx.fillStyle = '#2b2b2b'; cx.fillRect(-10, -9, 20, 19);
+  cx.fillStyle = '#7b838c'; cx.fillRect(-9, -8, 18, 17);
+  cx.fillStyle = '#d4d8dc'; cx.fillRect(-6, 1, 12, 7); // perut putih
+  // Mata & hidung pink
+  cx.fillStyle = '#111'; cx.fillRect(-5, -4, 3, 4); cx.fillRect(2, -4, 3, 4);
+  cx.fillStyle = '#ff8fa3'; cx.fillRect(-2, -1, 4, 3);
+  cx.restore();
+}
+
+function drawFarmer(x, y) {
+  cx.save(); cx.translate(x, y);
+  cx.fillStyle = 'rgba(0,0,0,0.2)';
+  cx.beginPath(); cx.ellipse(0, 11, 11, 4, 0, 0, 7); cx.fill();
+  // Overall biru
+  cx.fillStyle = '#2b5f9e'; cx.fillRect(-9, -4, 18, 15);
+  cx.fillStyle = '#4a85cc'; cx.fillRect(-7, -2, 14, 9);
+  // Wajah
+  cx.fillStyle = '#f5cfa0'; cx.fillRect(-7, -15, 14, 11);
+  cx.fillStyle = '#222'; cx.fillRect(-4, -11, 2, 3); cx.fillRect(2, -11, 2, 3);
+  // Topi jerami + pita merah
+  cx.fillStyle = '#d9a441'; cx.fillRect(-13, -19, 26, 5);
+  cx.fillStyle = '#f0c465'; cx.fillRect(-9, -25, 18, 7);
+  cx.fillStyle = '#d94848'; cx.fillRect(-9, -20, 18, 2);
+  // Tanda seru "!" saat mengejar
+  if (chasing) {
+    cx.fillStyle = '#d94848';
+    cx.fillRect(-4, -44, 8, 13);
+    cx.fillRect(-4, -29, 8, 4);
+  }
+  cx.restore();
+}
+
+function drawNPC(kind, x, y) {
+  cx.save(); cx.translate(x, y);
+  cx.fillStyle = 'rgba(0,0,0,0.16)';
+  cx.beginPath(); cx.ellipse(0, 10, 11, 4, 0, 0, 7); cx.fill();
+  if (kind === 'cow') {
+    cx.fillStyle = '#fff'; cx.fillRect(-12, -8, 24, 16);
+    cx.fillStyle = '#734f38'; cx.fillRect(-9, -5, 7, 7); cx.fillRect(4, -2, 6, 6);
+    cx.fillStyle = '#f5b8b8'; cx.fillRect(-6, 2, 12, 6);
+    cx.fillStyle = '#222'; cx.fillRect(-4, -3, 2, 3); cx.fillRect(2, -3, 2, 3);
+  } else if (kind === 'sheep') {
+    cx.fillStyle = '#f8fafc'; cx.fillRect(-11, -10, 22, 18);
+    cx.fillStyle = '#475569'; cx.fillRect(-7, -4, 14, 10);
+    cx.fillStyle = '#fff'; cx.fillRect(-4, -2, 2, 2); cx.fillRect(2, -2, 2, 2);
+  } else if (kind === 'goat') {
+    cx.fillStyle = '#e8dfd1'; cx.fillRect(-10, -8, 20, 16);
+    cx.fillStyle = '#7c6a53'; cx.fillRect(-8, -14, 3, 6); cx.fillRect(5, -14, 3, 6);
+    cx.fillStyle = '#222'; cx.fillRect(-4, -3, 2, 3); cx.fillRect(2, -3, 2, 3);
+  } else if (kind === 'cat') {
+    cx.fillStyle = '#f09443'; cx.fillRect(-8, -6, 16, 14);
+    cx.fillRect(-8, -12, 4, 6); cx.fillRect(4, -12, 4, 6);
+    cx.fillStyle = '#222'; cx.fillRect(-4, -2, 2, 3); cx.fillRect(2, -2, 2, 3);
+    if (chasing) { cx.fillStyle = '#d94848'; cx.fillRect(-3, -28, 6, 10); cx.fillRect(-3, -16, 6, 3); }
+  }
+  cx.restore();
+}
+
+function draw() {
+  const m = MAPS[S.sc].rows;
+  for (let r = 0; r < 12; r++) {
+    for (let c = 0; c < 20; c++) {
+      const ch = m[r][c], x = c * TS, y = r * TS;
+      if (S.sc === 0) {
+        cx.fillStyle = ch === '#' ? '#8c6239' : ((r + c) % 2 ? '#8ad173' : '#7ec768');
+      } else if (S.sc === 1) {
+        cx.fillStyle = ch === '#' ? '#5e4b3c' : ((r + c) % 2 ? '#a89279' : '#9e8870');
+      } else {
+        cx.fillStyle = ch === '#' ? '#3e3552' : ((r + c) % 2 ? '#594e73' : '#52476b');
+      }
+      cx.fillRect(x, y, TS, TS);
+
+      if (ch === '~') {
+        cx.fillStyle = '#5bbce8'; cx.fillRect(x, y, TS, TS);
+        cx.fillStyle = '#9be0ff';
+        const wave = ((tk * 0.8 + r * 9) % 24);
+        cx.fillRect(x + 4, y + wave, 10, 3);
+      }
+      if (ch === 'L' && !S.laserOff) {
+        cx.fillStyle = tk % 12 < 6 ? '#ff4d4d' : '#ff8080';
+        cx.fillRect(x + 12, y, 8, TS);
+      }
+      if (ch === 'r') {
+        cx.fillStyle = '#734b2c'; cx.fillRect(x + 2, y + 6, 28, 22);
+        cx.fillStyle = '#6cf0ff'; cx.fillRect(x + 6, y + 10, 6, 10);
+        cx.fillStyle = '#ff85b3'; cx.fillRect(x + 18, y + 10, 6, 10);
+      }
+      if (ch === 'T') drawTree(x, y);
+      if (ch === 'b') drawBush(x, y);
+      if (ch === 'c' && !S.got[r + ',' + c]) drawCarrot(x + 16, y + 18);
+      if ((ch === 'D' && S.sc === 1) || ch === 'B') {
+        cx.fillStyle = '#6e472b'; cx.fillRect(x + 2, y + 2, 28, 28);
+        cx.fillStyle = (ch === 'B' || (S.card && S.laserOff)) ? '#35261c' : '#9c6841';
+        cx.fillRect(x + 6, y + 6, 20, 20);
+      }
+    }
+  }
+
+  if (S.sc === 0) drawHouse(13 * TS, 1 * TS);
+
+  // Objek Misi
+  STATIONS.filter(s => s.sc === S.sc).forEach(s => {
+    const x = s.x * TS + 16, y = s.y * TS + 16;
+    if (s.kind === 'chest') {
+      cx.fillStyle = '#8f5a31'; cx.fillRect(x - 13, y - 10, 26, 20);
+      cx.fillStyle = S.sol[s.id] ? '#6ce58f' : '#e0b35a';
+      cx.fillRect(x - 13, y - 1, 26, 4); cx.fillRect(x - 4, y - 4, 8, 9);
+    } else if (s.kind === 'plate') {
+      cx.fillStyle = S.laserOff ? '#6ce58f' : '#e05353';
+      cx.fillRect(x - 12, y - 8, 24, 16);
+      cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.strokeRect(x - 12, y - 8, 24, 16);
+    } else if (s.kind === 'mirror') {
+      cx.fillStyle = '#b57b4a'; cx.fillRect(x - 14, y - 22, 28, 34);
+      cx.fillStyle = S.shieldBroken ? '#9ef5ff' : '#d6e9f8';
+      cx.fillRect(x - 10, y - 18, 20, 26);
+      if (S.shieldBroken) {
+        // Sinar cahaya refleksi menuju Bos Robot
+        cx.fillStyle = 'rgba(130, 245, 255, 0.7)';
+        cx.fillRect(x + 14, y - 8, 195, 10);
+      }
+    } else if (s.kind === 'boss') {
+      // Wortel Emas melayang di dekat altar
+      const bob = Math.sin(tk * 0.08) * 4;
+      cx.fillStyle = '#ffd54f'; cx.fillRect(x + 30, y - 10 + bob, 10, 14);
+      cx.fillStyle = '#48994d'; cx.fillRect(x + 32, y - 16 + bob, 6, 6);
+      // Bos Robot Markov
+      cx.fillStyle = '#5c6e80'; cx.fillRect(x - 16, y - 20, 32, 32);
+      cx.fillStyle = S.sol.T13 ? '#6ce58f' : '#ff5e5e';
+      cx.fillRect(x - 9, y - 12, 6, 5); cx.fillRect(x + 3, y - 12, 6, 5);
+      // Perisai energi
+      if (!S.shieldBroken) {
+        cx.strokeStyle = 'rgba(140, 110, 255, 0.9)';
+        cx.lineWidth = 4;
+        cx.beginPath(); cx.arc(x, y - 4, 28, 0, Math.PI * 2); cx.stroke();
+      }
+    }
+  });
+
+  // Kerucut pandang musuh
+  if (enemy) {
+    const a = Math.atan2(enemy.face.y, enemy.face.x), w = 36 * Math.PI / 180;
+    const rad = S.sc === 0 ? 128 : 95;
+    cx.fillStyle = chasing ? 'rgba(220, 50, 50, 0.35)' : `rgba(255, ${220 - alertLvl * 140 | 0}, 80, 0.28)`;
+    cx.beginPath();
+    cx.moveTo(enemy.p.x, enemy.p.y);
+    cx.arc(enemy.p.x, enemy.p.y, rad, a - w, a + w);
+    cx.closePath();
+    cx.fill();
+    if (enemy.kind === 'farmer') drawFarmer(enemy.p.x, enemy.p.y);
+    else drawNPC('cat', enemy.p.x, enemy.p.y);
+  }
+
+  NPCS.filter(n => n.sc === S.sc).forEach(n => drawNPC(n.kind, n.x * TS + 16, n.y * TS + 16));
+  drawBunny(bunny.x, bunny.y);
+
+  // Prompt [E]
+  if (near && !paused) {
+    const px = near.x * TS + 16, py = near.y * TS - 16;
+    cx.fillStyle = '#fff'; cx.strokeStyle = '#8a5a2b'; cx.lineWidth = 2;
+    cx.fillRect(px - 30, py - 14, 60, 18);
+    cx.strokeRect(px - 30, py - 14, 60, 18);
+    cx.fillStyle = '#1e63b5'; cx.font = 'bold 10px sans-serif'; cx.textAlign = 'center';
+    cx.fillText('Tekan E', px, py - 2);
+  }
+}
+
+function loop() {
+  step();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// Keyboard & Touch Input
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'escape') return closeOverlays();
+  if (paused) return;
+  K[k] = 1;
+  if (k === 'e') interact();
+  if (k.startsWith('arrow') || k === ' ') e.preventDefault();
+});
+addEventListener('keyup', e => { K[e.key.toLowerCase()] = 0; });
+
+document.querySelectorAll('.touch-btn').forEach(btn => {
+  const k = btn.dataset.k;
+  btn.addEventListener('touchstart', e => { e.preventDefault(); K[k] = 1; });
+  btn.addEventListener('touchend', e => { e.preventDefault(); K[k] = 0; });
+});
+$('touch-sneak').addEventListener('touchstart', e => { e.preventDefault(); K['shift'] = 1; });
+$('touch-sneak').addEventListener('touchend', e => { e.preventDefault(); K['shift'] = 0; });
+$('touch-act').addEventListener('click', interact);
+$('btn-reset').onclick = resetGame;
+
+window.onload = () => {
+  goLevel(0, 1, 2);
+  loop();
+};
+</script>
+</body>
+</html>

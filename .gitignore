@@ -1,0 +1,3 @@
+/game_wasm/target/
+/server/target/
+/server/game.db*
